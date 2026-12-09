@@ -89,14 +89,14 @@ def parse_hmmsearch_opt(hmmsearch_opt, creteria=1e-5, reverse=False):
     reverse: sometimes the query id and ref id are in different place. if false first query, second ref, verse visa.
     Return: dict.  d[refname][annoacc] = description
     '''
-    print("loading hmmsearch output")
+    # print("loading hmmsearch output")
     annoD = defaultdict(dict)
     annoMinD = defaultdict(dict)
     tmp = {}
     with open(hmmsearch_opt) as f:
         for line in f:
             if not line.startswith("#"):
-                t = re.split("\s+", line.strip("\n"))
+                t = re.split(r"\s+", line.strip("\n"))
                 if not reverse:
                     target_name, target_accession, query_name, accession, Evalue, score, bias, bst_Evalue, bst_score, bst_bias,\
                         exp, reg, clu, ov, env, dom, rep, inc, *description_of_target = t
@@ -182,3 +182,15 @@ def parse_pfam_dat(pfam_dfile):
     pfam_dat_df = pd.DataFrame.from_dict(store_d, orient='index').reset_index().drop(["index"],axis=1)
     # print(pfam_dat_df.head(10))
     return pfam_dat_df.to_dict(orient='index')
+
+
+if __name__ == "__main__":
+    # print("test parse_hhsuit_hhr")
+    # hhr_test_file = "./example/Vanno_opt/phrog_hhblits/phrog_hhblits.res.hhr.ffdata"
+    # hhr_test_file = "/projects_vol/gp_kazuyuki.kasahara/pengxue/2026/MASLD-Prophage/Results/phage_profile/3_dereplicate_annoation_vanno/phrog_hhblits/phrog_hhblits.res.hhr.ffdata"
+    # hhsuit_d = parse_hhsuit_hhr(hhr_test_file, evalue_cutoff=1e-5, prob_cutoff=90)
+    # print(hhsuit_d)
+
+    print("test parse_hmmsearch_opt")
+    hmmsearch_opt = "./example/Vanno_opt/pfam/pfam.hmmsearch.tblout"
+    parse_hmmsearch_opt(hmmsearch_opt, creteria=1e-5, reverse=False)

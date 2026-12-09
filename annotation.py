@@ -148,8 +148,8 @@ if args.pdb:
 ## run hmmer to annotation
 thread = args.t
 
-## step1 : split input faa file
-print("Using %s threads" % thread)
+
+# print("Using %s threads" % thread)
 
 
 #################################
@@ -261,16 +261,18 @@ def runMMseqs(inputfile, prefix, wd, dbseq, otherPara="-s 6.5"):
 #################################
 #### Merge Function ##############
 #################################
-def oneStepRun(inputfile, prefix, wd, db, outD, otherPara, creteria, hhblits_prob_cutoff=90, force=False, program="hmmsearch"):
-    print("###### %s begin ######"%prefix)
-    hmm_outPath = ""
+def oneStepRun(inputfile, prefix, wd, db, outD, otherPara, creteria, hhblits_prob_cutoff=90, 
+               force=False, program="hmmsearch"):
+    
+    print("Running: %s "%prefix)
+    # hmm_outPath = ""
     if program == "hmmsearch":
         hmm_outPath = "%s/%s.hmmsearch.tblout" % (wd, prefix)
         hmmModel = db
         if not os.path.exists(hmm_outPath) or force:
             hmm_outPath = runHmmsearch(inputfile, prefix, wd, hmmModel, otherPara=otherPara)
         else:
-            print("Skip %s the running part, cause output file found!"%prefix)
+            print("Skipped: %s, cause output found!"%prefix)
         annoD = parse_hmmsearch_opt(hmm_outPath, creteria=creteria, reverse=False)
 
     # elif program == "phmmer":
@@ -297,16 +299,18 @@ def oneStepRun(inputfile, prefix, wd, db, outD, otherPara, creteria, hhblits_pro
         if not os.path.exists(hhblits_outPath) or force:
             hhblits_outPath = runHHblits(inputfile, prefix, wd, dbseq, otherPara=otherPara)
         else:
-            print("Skip %s the running part, cause output file found!"%prefix)
+            print("Skipped: %s, cause output found!"%prefix)
         annoD = parse_hhsuit_hhr(hhblits_outPath, evalue_cutoff=creteria, prob_cutoff=hhblits_prob_cutoff)
-
 
     else:
         print("Wrong program parameter! please use hmmsearch|phmmer|mmseqs|hhblits")
         exit()
 
-    outD[prefix] = annoD
-    print("###### %s end ######"%prefix)
+    if annoD: ## if annoD is not empty then add to final
+        outD[prefix] = annoD
+    else:
+        print(f"WARNING: {prefix} got no res, please check!!")
+    print("DONE: %s end "%prefix)
 
 
 def split_dict_for_pandas(indict):
@@ -456,32 +460,38 @@ if args.pdb:
 ## fmt function annotation
 ##################################
 
+print("Parsing: %s"%",".join(outD.keys())) ## check the which res have annotation. no anno will not add
 summaryFile = os.path.join(outputD,"Vanno_summary.tsv")
 fmt_outD = split_dict_for_pandas(outD)
 res_df = pd.DataFrame.from_dict(fmt_outD)
 res_df = res_df.fillna("NA")
 
+
 ##################################
 ## add annotaion for the results
 ##################################
 ## add kegg annotation
-if args.kegg:
+# if args.kegg:
+if "kegg" in outD:
     keggD = read_kegg_anno(kegg_anno_file)
     res_df["kegg_des"] = res_df["kegg_acc"].map(keggD)  
 
 
 ## add vog annotation
-if args.vog:
+# if args.vog:
+if "vog" in outD:
     vogD_fc, vogD_des = read_vog_anno(vog_anno_file)
     res_df["vog_FunctionalCategory"] = res_df["vog_acc"].map(vogD_fc)
     res_df["vog_FunctionalDescription"] = res_df["vog_acc"].map(vogD_des)  
 
 
 ## add phrog annotation
-if args.phrog:
+# if args.phrog:
+if "phrog" in outD or "phrog_mmseqs" in outD or "phrog_hhblits" in outD:
     phrog_db_anno_df = pd.read_csv(phrog_db_anno,sep="\t",names=["phrog_ori","color","phrog_annot","phrog_category"])
     phrog_db_anno_df["phrog_acc"] = ["phrog_%s"%i for i in phrog_db_anno_df.phrog_ori]
     phrog_db_anno_df_sub = phrog_db_anno_df.loc[:,["phrog_annot","phrog_category","phrog_acc"]]
+    
     if args.phrog_mode == "hmmsearch":
         res_df = res_df.reset_index().merge(phrog_db_anno_df_sub,left_on="phrog_acc",right_on="phrog_acc",how="left")
     elif args.phrog_mode  == "hhblits":

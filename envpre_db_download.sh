@@ -130,7 +130,6 @@ function download_phrog_hhsuitedb(){
     cd - && echo "PHROG HHsuite done"
 }
 
---no-check-certificate
 
 ## unfinish
 # function download_uniprot_seq(){
