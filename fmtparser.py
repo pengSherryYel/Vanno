@@ -187,7 +187,6 @@ def parse_pfam_dat(pfam_dfile):
 if __name__ == "__main__":
     # print("test parse_hhsuit_hhr")
     # hhr_test_file = "./example/Vanno_opt/phrog_hhblits/phrog_hhblits.res.hhr.ffdata"
-    # hhr_test_file = "/projects_vol/gp_kazuyuki.kasahara/pengxue/2026/MASLD-Prophage/Results/phage_profile/3_dereplicate_annoation_vanno/phrog_hhblits/phrog_hhblits.res.hhr.ffdata"
     # hhsuit_d = parse_hhsuit_hhr(hhr_test_file, evalue_cutoff=1e-5, prob_cutoff=90)
     # print(hhsuit_d)
 

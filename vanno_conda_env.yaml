@@ -1,0 +1,11 @@
+name: vanno
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - pandas
+  - mmseqs2
+  - numpy
+  - hhsuite
+prefix: /home/peng.xue/software/miniconda3/envs/vanno
