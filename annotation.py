@@ -229,8 +229,7 @@ def runHHblits(inputfile, prefix, wd, dbseq, otherPara="-n 1 -cpu 1 -e 0.001 -E 
     obj.wait()
 
     print("HHblits done!")
-    return "%s/%s.res.hhr.ffdata.filtered_besthit.tsv" % (wd, prefix)
-
+    return "%s/%s.res.hhr.ffdata" % (wd, prefix)
 
 def runMMseqs(inputfile, prefix, wd, dbseq, otherPara="-s 6.5"):
     checkEnv("mmseqs")
